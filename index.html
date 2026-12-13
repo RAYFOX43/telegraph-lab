@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Telegraph Lab · Timing comparison</title>
+<style>
+*{box-sizing:border-box}body{--cyan:#61ebec;--orange:#ffae71;--line:#243342;--fg:#edf4fa;--muted:#a4b4c5;margin:0;background:#090f19;color:var(--fg);font:15px/1.4 system-ui,sans-serif}
+main,header{max-width:1160px;margin:auto;padding:0 26px}header,nav,.row,.track,.ctrl,.actions{display:flex;align-items:center;gap:12px}header{height:76px;justify-content:space-between}nav{font-size:21px;font-weight:650;letter-spacing:-.85px}nav svg{color:var(--cyan);width:34px}button,select{font:600 14px system-ui;border:1px solid #354559;background:#142130;color:var(--fg);padding:0 15px;border-radius:8px;min-height:40px;cursor:pointer}button:hover,select:hover{background:#253748}button:active{transform:translateY(1px)}.primary{background:var(--cyan);border-color:transparent;color:#08242a}.primary:hover{background:#a0f8f6}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f8d27f;outline-offset:4px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,3vw,36px);letter-spacing:-1.5px;line-height:1.15}p{color:var(--muted)}.intro{border-top:1px solid var(--line);padding:22px 0 18px;justify-content:space-between}.intro p{margin-top:6px}.mono,output,time,.badge,.tag,.track b,.stage,.ruler,footer{font:500 12px ui-monospace,Consolas,monospace;font-variant-numeric:tabular-nums}.tag{color:var(--muted);letter-spacing:1px;font-size:11px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel{background:#101a27;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}.A{--c:var(--cyan)}.B{--c:var(--orange)}.scene{position:relative;background:linear-gradient(#0d1928,#101f30)}.scene svg{display:block;width:100%;height:auto}.scene .row{position:absolute;inset:14px 16px auto;gap:9px}.badge{display:grid;place-items:center;width:25px;height:25px;background:var(--c);color:#071421;font-weight:bold;border-radius:6px;font-size:14px}.scene h2,.head h2{font-size:15px;letter-spacing:-.3px}.stage{margin-left:auto;color:var(--c);text-transform:uppercase;letter-spacing:1px}.read{border-top:1px solid var(--line);padding:10px 16px;justify-content:space-between;font-size:13px;color:var(--muted)}.read strong{color:var(--fg);font-variant-numeric:tabular-nums}
+.transport{margin:14px 0;padding:14px 20px 16px}.actions{gap:7px;flex-wrap:wrap}.actions button{padding:0 12px}.actions .primary{min-width:90px}.actions select{padding:0 8px}.actions time{margin-left:auto;color:var(--muted);font-size:14px}time strong{color:var(--fg);font-size:19px}.keys{font-size:12px;margin-left:10px}.scrub{margin:8px -7px 0 23px}input{display:block;min-width:0;width:100%;cursor:pointer;margin:0;accent-color:var(--c,var(--cyan));height:32px}input[type=range]{appearance:none;background:transparent;--c:var(--cyan)}.B input[type=range]{--c:var(--orange)}input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--c) var(--fill),#3a495c var(--fill));height:4px;border-radius:6px}input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--c);width:14px;height:14px;border-radius:50%;margin-top:-5px;box-shadow:0 0 0 2px #111c27}input[type=range]::-moz-range-track{height:4px;background:#3a495c}input[type=range]::-moz-range-progress{height:4px;background:var(--c)}input[type=range]::-moz-range-thumb{background:var(--c);border:0}
+.track{gap:0;height:28px}.track b{width:30px;color:var(--c);font-weight:bold;font-size:14px}.rail{position:relative;flex:1;height:18px;background:#0a111b;border-radius:4px;cursor:pointer}.rail i{position:absolute;height:100%;top:0}.prep{background:#3a4d65;border-radius:4px 0 0 4px}.warn{background:var(--c);opacity:.68}.between{background:var(--c);opacity:.18}.after{background:repeating-linear-gradient(125deg,#39485b 0 2px,#1f2c3e 2px 6px);border-radius:0 4px 4px 0}.hit{width:3px;background:var(--c);box-shadow:0 0 6px var(--c);transform:translateX(-50%)}.rail i.hit{top:-3px;height:24px}.rail .playhead{top:-6px;height:30px;width:2px;background:white;z-index:1;transform:translateX(-1px)}.ruler{margin:4px 0 0 30px;display:flex;justify-content:space-between;color:var(--muted);font-size:11px}.legend{justify-content:center;gap:18px;color:var(--muted);font-size:12px;margin-top:10px}.legend span:before{display:inline-block;content:"";margin-right:6px;width:12px;height:10px;border-radius:2px;background:#465c76}.legend span:nth-child(2):before{background:var(--cyan);opacity:.7}.legend span:nth-child(3):before{width:3px;background:var(--cyan)}.legend span:last-child:before{background:repeating-linear-gradient(125deg,#627793 0 2px,#1f2c3e 2px 5px)}
+.settings{padding:14px 19px}.head{margin-bottom:10px;gap:10px}.head button{min-height:32px;font-size:12px;padding:0 9px;margin-left:auto}.ctrl{min-height:38px;font-size:14px;color:#dce4ef}.ctrl label{flex:0 0 117px;cursor:pointer}.ctrl output{color:var(--c);flex:0 0 78px;text-align:right;font-size:13px}.note{padding:14px 0;font-size:13px}footer{padding:20px 0 30px;color:var(--muted);border-top:1px solid var(--line)}
+dialog{color:var(--fg);background:#101a27;border:1px solid #45617a;border-radius:15px;width:min(580px,93vw);padding:22px}dialog::backdrop{background:#020710c9}dialog .row{justify-content:space-between}dialog p{margin:10px 0}textarea{width:100%;height:min(45vh,430px);background:#07111c;color:#bdf9f4;border:1px solid var(--line);padding:14px;font:13px/1.55 monospace;resize:vertical;border-radius:8px;margin-bottom:10px}#status{font-size:13px}
+@media(max-width:760px){main,header{padding:0 13px}header{height:64px}nav{font-size:18px;gap:7px}nav svg{width:26px}button{font-size:13px;padding:0 10px}.intro{padding:17px 0}.intro p{font-size:13px}.intro>.tag,.keys{display:none}.grid{gap:8px}.scene svg{height:210px;object-fit:cover}.scene .row{inset:10px 10px auto}.scene h2{display:none}.stage{font-size:10px;letter-spacing:0}.read{padding:8px 10px;gap:3px;align-items:start;flex-direction:column;font-size:12px}.transport{padding:12px;margin:10px 0}.settings{padding:12px}.actions{gap:6px}.actions button{padding:0 9px}.actions time{font-size:12px}.actions time strong{font-size:15px}.legend{gap:12px;font-size:11px}.ctrl label{flex-basis:96px}.ctrl{gap:8px}.ctrl output{flex-basis:65px}.cfg{grid-template-columns:1fr}.scene{background:radial-gradient(ellipse at center,#172d45,#0b1420)}.scene svg{width:100%;height:auto;margin-top:35px;transform:scale(1.33);transform-origin:center 45%}.scene .row{z-index:2}.scene{overflow:hidden}.head h2{font-size:15px}.badge{height:22px;width:22px}.actions .primary{min-width:82px}.actions select{padding:0 4px}}@media(max-width:470px){.actions time{width:100%;text-align:center;margin-top:4px}.actions{justify-content:center}.legend{gap:8px}.ruler{font-size:10px}.intro h1{font-size:25px}.scene svg{margin:42px 0 20px}.scene .row{inset:8px 8px auto}.stage{font-size:10px}.tag{display:none}}
+</style>
+</head>
+<body>
+<header><nav><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M2 16h6l4-11 7 22 5-11h6"/><path opacity=".4" d="M4 9a14 14 0 0 1 24 0M4 23a14 14 0 0 0 24 0"/></svg>Telegraph Lab</nav><button id="export">Export Luau ↗</button></header>
+<main>
+<div class="intro row"><div><h1>How early is the warning?</h1><p>Compare one effect on two clocks. Tune the lead time, then scrub through each pulse.</p></div><span class="tag">TIMING STUDY &nbsp; / &nbsp; 01</span></div>
+<section class="grid" id="views" aria-label="Effect comparison"></section>
+<section class="panel transport" aria-label="Playback and timeline">
+<div class="actions"><button id="play" class="primary">Play</button><button id="reset">Restart</button><button id="prev" aria-label="Step back one frame" title="Back 1 frame">−1f</button><button id="next" aria-label="Step forward one frame" title="Forward 1 frame">+1f</button>
+<select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+<p class="keys">Space to play · ← → step</p><time id="clock"></time></div>
+<div class="scrub"><input aria-label="Shared playhead in seconds" id="seek" type="range" min="0" step=".001"></div>
+<div id="rails"></div><div class="ruler" id="ruler"></div>
+<div class="row legend"><span>Wind-up</span><span>Warning</span><span>Impact</span><span>Recovery</span></div>
+</section>
+<section class="grid cfg" id="controls" aria-label="Timing parameters"></section>
+<p class="note">Wind-up comes before the warning. Pulse spacing is measured from one impact to the next. Recovery starts at the final impact. One frame = 1/60 s.</p>
+<footer>Telegraph Lab &nbsp; / &nbsp; Visual timing only. All edits stay in this tab.</footer>
+</main>
+<dialog id="dialog" aria-labelledby="exportTitle"><div class="row"><h2 id="exportTitle">Luau timing data</h2><button id="close">Close</button></div><p>Use as a ModuleScript. Times are in seconds; impact timestamps are relative to the start of each take.</p><textarea id="code" readonly aria-label="Luau module source" spellcheck="false"></textarea><div class="row"><button id="copy">Copy code</button><button class="primary" id="save">Download .luau</button></div><div id="status" role="status"></div></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),keys=['A','B'],defaults={A:[.35,.30,3,.30,.40,8],B:[.35,.85,3,.30,.40,8]},fields=[
+['Wind-up',0,1.5,.05,'s'],['Warning',.05,2,.05,'s'],['Pulses',1,6,1,''],['Pulse spacing',.15,1,.05,'s'],['Recovery',.15,2,.05,'s'],['Visual radius',3,12,1,' studs']];
+const vals={A:[...defaults.A],B:[...defaults.B]},motion=matchMedia('(prefers-reduced-motion: reduce)');
+let pos=.52,end,playing=false,last=0,req=0;
+const fmt=x=>x.toFixed(2),clamp=x=>Math.min(1,Math.max(0,x));
+function timing(k){
+ const [w,d,n,g,r,z]=vals[k],hits=Array.from({length:n},(_,j)=>+(w+d+j*g).toFixed(2)),stop=hits[n-1];
+ return {w,d,n,g,r,z,hits,stop,total:+(stop+r).toFixed(2)}
+}
+function arena(k){
+ const c=k==='A'?'#61ebec':'#ffae71',u=k;
+ let tiles='',rays='';
+ for(let i=-13;i<=13;i++)tiles+='<path d="M'+(275+i*42)+' 41l-330 230m330-230l330 230"/>';
+ for(let i=0;i<12;i++)rays+='<path transform="rotate('+i*30+')" d="M0 -30l4 -33 -4 -36 -4 36Z" opacity="'+(i%2?.4:1)+'"/>';
+ return `<svg viewBox="0 0 550 256" role="img" aria-label="Take ${k}: pulsing crystal above a radius marker">
+ <defs><radialGradient id="pool${u}"><stop stop-color="${c}" stop-opacity=".16"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><radialGradient id="fog${u}"><stop stop-color="#0c1420" stop-opacity="0"/><stop offset="1" stop-color="#09121e" stop-opacity=".94"/></radialGradient><linearGradient id="beam${u}" x2="0" y2="1"><stop stop-color="${c}" stop-opacity="0"/><stop offset="1" stop-color="${c}"/></linearGradient></defs>
+ <g fill="none" stroke="#38516a" stroke-width=".85">${tiles}</g><rect width="550" height="256" fill="url(#fog${u})"/>
+ <g transform="translate(275 166)"><ellipse rx="217" ry="89" fill="url(#pool${u})"/>
+ <g id="${u}floor"><circle r="100" fill="none" stroke="${c}" opacity=".46" stroke-dasharray="2 4"/><circle id="${u}zone" r="99" fill="${c}" fill-opacity=".11" stroke="${c}" stroke-width="2.3"/>
+ <circle id="${u}timer" pathLength="100" r="92" fill="none" stroke="${c}" stroke-width="6" transform="rotate(-90)"/>
+ <g stroke="${c}" stroke-width="2" fill="none"><path d="M-111 0h21m180 0h21M0 -111v21m0 180v21"/><path d="M-75 -64l10 -10M65 -74l10 10M75 64l-10 10M-65 74l-10 -10"/></g>
+ <g id="${u}burst" fill="${c}">${rays}</g><circle id="${u}wave" fill="none" stroke="${c}" stroke-width="6"/></g>
+ <path id="${u}light" fill="url(#beam${u})" d="M-12 -162H12L28 0H-28Z"/>
+ <ellipse rx="23" ry="7" fill="${c}" opacity=".22"/><ellipse rx="10" ry="3" fill="${c}"/>
+ <g id="${u}gem" stroke="${c}" stroke-width="1.5"><path d="M0 -36L22 -4 0 36 -22 -4Z" fill="#101f30"/><path d="M0 -36L7 -5 0 36 -7 -5Z" fill="${c}"/><path d="M0 -36L-22 -4 -7 -5Z M22 -4L7 -5 0 36Z" fill="${c}" opacity=".48"/><path d="M-22 -4H22M-30 -5l-4 5 4 5m60-10l4 5 -4 5" fill="none"/></g></g></svg>`
+}
+for(const k of keys){
+ const badge='<span class="badge">'+k+'</span>';
+ $('views').insertAdjacentHTML('beforeend',`<article class="panel ${k}"><div class="scene"><div class="row">${badge}<h2>Take ${k}</h2><span class="stage" id="${k}phase"></span></div>${arena(k)}</div><div class="row read"><span>First hit <strong id="${k}first"></strong></span><span id="${k}count"></span></div></article>`);
+ $('rails').insertAdjacentHTML('beforeend',`<div class="track ${k}"><b>${k}</b><div class="rail" id="${k}rail"></div></div>`);
+ $(k+'rail').onclick=e=>{const box=e.currentTarget.getBoundingClientRect();seek(end*clamp((e.clientX-box.left)/box.width))};
+ $('controls').insertAdjacentHTML('beforeend',`<article class="panel settings ${k}"><div class="row head">${badge}<h2>Take ${k}</h2><button id="${k}default" aria-label="Reset take ${k}">Reset</button></div>${fields.map(([name,min,max,step],j)=>`<div class="ctrl"><label for="${k+j}">${name}</label><input type="range" id="${k+j}" aria-label="Take ${k} ${name}" min="${min}" max="${max}" step="${step}" value="${vals[k][j]}"><output for="${k+j}" id="${k+j}v"></output></div>`).join('')}</article>`);
+ fields.forEach((_,j)=>$(k+j).oninput=e=>{vals[k][j]=+e.target.value;refresh()});
+ $(k+'default').onclick=()=>{vals[k]=[...defaults[k]];refresh()}
+}
+function fill(el){el.style.setProperty('--fill',100*(el.value-el.min)/(el.max-el.min)+'%')}
+function refresh(){
+ end=Math.max(...keys.map(k=>timing(k).total));pos=Math.min(pos,end);$('seek').max=end;
+ $('ruler').innerHTML=Array.from({length:5},(_,j)=>'<span>'+fmt(end*j/4)+'s</span>').join('');
+ for(const k of keys){
+  const t=timing(k);
+  fields.forEach(([name,min,max,step,unit],j)=>{
+   const el=$(k+j),v=vals[k][j];el.value=v;fill(el);el.disabled=j===3&&t.n===1;
+   const label=el.disabled?'N/A':(step===1?v:fmt(v))+unit;
+   $(k+j+'v').value=label;el.setAttribute('aria-valuetext',label)
+  });
+  $(k+'first').textContent=fmt(t.hits[0])+'s';
+  const seg=(type,x,len=0)=>`<i class="${type}" style="left:${x/end*100}%;${len?'width:'+len/end*100+'%;':''}"></i>`;
+  $(k+'rail').innerHTML=seg('prep',0,t.w)+seg('warn',t.w,t.d)+seg('between',t.hits[0],t.stop-t.hits[0])+seg('after',t.stop,t.r)+t.hits.map(x=>seg('hit',x)).join('')+`<i id="${k}line" class="playhead"></i>`
+ }
+ draw()
+}
+function draw(){
+ $('seek').value=pos;fill($('seek'));$('clock').innerHTML='<strong>'+fmt(pos)+'</strong> / '+fmt(end)+'s';
+ for(const k of keys){
+  const t=timing(k),num=t.hits.filter(x=>pos+1e-7>=x).length,dt=num?pos-t.hits[num-1]:1,fall=Math.min(.15,t.g*.75,t.r),strike=dt<fall&&pos<t.total;
+  const phase=pos>=t.total?'Done':pos<t.w?'Wind-up':num===0?'Warning':strike?'Impact '+num:num===t.n?'Recovery':'Between';
+  $(k+'phase').textContent=phase;$(k+'count').textContent='Pulses '+num+' / '+t.n;
+  $(k+'line').style.left=100*pos/end+'%';
+  const attr=(id,n,v)=>$(k+id).setAttribute(n,v),small=motion.matches,r=t.z*.129;
+  const progress=clamp((pos-t.w)/t.d),energy=strike?(small?.65:1-clamp(dt/fall)):0;
+  attr('floor','transform','scale('+r+' '+r*.45+')');
+  attr('zone','opacity',pos<t.w||pos>=t.total?.06:num===t.n?.18+energy*.7:.52+.44*progress);
+  attr('timer','stroke-dasharray',(num?0:100*progress)+' 101');
+  attr('light','opacity',energy*.78);
+  attr('burst','opacity',energy*.83);attr('wave','r',100-72*energy);attr('wave','opacity',energy);
+  const height=small?65:44+Math.min(1,pos/Math.max(t.w,.01))*26+progress*13-energy*61-clamp((pos-t.stop)/t.r)*39;
+  attr('gem','transform','translate(0 '+(-height)+')')
+ }
+}
+function pause(){playing=false;cancelAnimationFrame(req);$('play').textContent='Play'}
+function seek(x){pause();pos=Math.min(end,Math.max(0,x));draw()}
+function tick(now){if(!playing)return;pos=Math.min(end,pos+(now-last)*Number($('speed').value)/1000);last=now;draw();if(pos>=end)pause();else req=requestAnimationFrame(tick)}
+function toggle(){if(playing)return pause();if(pos>=end)pos=0;playing=true;last=performance.now();$('play').textContent='Pause';req=requestAnimationFrame(tick)}
+$('play').onclick=toggle;$('reset').onclick=()=>seek(0);$('prev').onclick=()=>seek(pos-1/60);$('next').onclick=()=>seek(pos+1/60);$('seek').oninput=e=>seek(+e.target.value);
+document.addEventListener('keydown',e=>{if($('dialog').open||e.target.matches('input,select,button,textarea')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(['Space','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();if(e.code==='Space'){if(!e.repeat)toggle()}else seek(pos+(e.code==='ArrowLeft'?-1:1)/60)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+function moduleText(){return ['-- Telegraph Lab | Visual timing only','-- Seconds from start. Windup precedes warning.','-- Recovery follows last impact. Radius in studs.','return {',...keys.map(k=>{
+ const t=timing(k);return `    ${k} = {
+        windup = ${fmt(t.w)},
+        warning = ${fmt(t.d)},
+        impacts = { ${t.hits.map(fmt).join(', ')} },
+        recovery = ${fmt(t.r)},
+        radius = ${t.z},
+    },`}),'}',''].join('\n')}
+$('export').onclick=()=>{pause();$('status').textContent='';$('code').value=moduleText();$('dialog').showModal()};
+$('close').onclick=()=>$('dialog').close();
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('status').textContent='Copied.'}catch{$('code').select();$('status').textContent='Text selected. Use your device’s copy command.'}};
+$('save').onclick=()=>{const url=URL.createObjectURL(new Blob([moduleText()],{type:'text/plain'})),link=document.createElement('a');link.href=url;link.download='TelegraphTiming.luau';link.click();setTimeout(()=>URL.revokeObjectURL(url),5000)};
+motion.addEventListener('change',draw);refresh()
+</script>
+</body>
+</html>
